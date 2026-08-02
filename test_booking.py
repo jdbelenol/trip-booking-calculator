@@ -8,6 +8,7 @@ from booking import (
     calculate_tax,
     get_price_category,
     format_booking_summary,
+    calculate_final_price,
 )
 
 
@@ -49,6 +50,11 @@ def test_format_booking_summary_contains_trip_name():
     assert "Paris Adventure" in result
 
 
+def test_calculate_final_price_returns_correct_value():
+    """3 nights, 2 guests at $100/night, January (15% off), France (20% tax) = $612."""
+    assert calculate_final_price(100, 3, 2, 1, "france") == 612.0
+
+
 # ── Edge Case Tests ───────────────────────────────────────────────────────────
 
 def test_calculate_total_price_zero_nights_raises():
@@ -85,3 +91,9 @@ def test_calculate_tax_unknown_country_raises():
     """Unknown country must raise ValueError."""
     with pytest.raises(ValueError):
         calculate_tax(500, "mars")
+
+
+def test_calculate_final_price_invalid_month_raises():
+    """month=13 is invalid and must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 3, 2, 13, "france")
